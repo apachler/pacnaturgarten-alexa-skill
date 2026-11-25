@@ -7,6 +7,9 @@ import { deps } from '../src/context';
 import { errorFields } from '../src/log';
 import { envelope, intent, launch, setup, TOKEN, USER } from './helpers';
 
+/** The real Alexa Settings lookup, taken before setup() replaces it with a fixed time zone. */
+const settingsTimeZone = deps.timeZone;
+
 const PLANTED = `planted-marker: request for x${TOKEN} by ${USER}`;
 const planted = (fields: Record<string, unknown> = {}) => Object.assign(new Error(PLANTED), fields);
 
@@ -62,6 +65,17 @@ describe('error logs carry name and code, never the message', () => {
       expect(l).toMatchObject(expected);
     }
     logged('attributes_write_failed');
+  });
+
+  it('timezone_lookup_failed', async () => {
+    const hi = {
+      requestEnvelope: envelope(intent('TodayIntent')),
+      serviceClientFactory: {
+        getUpsServiceClient: () => ({ getSystemTimeZone: () => Promise.reject(planted({ name: 'ServiceError', statusCode: 403 })) }),
+      },
+    };
+    expect(await settingsTimeZone(hi as never)).toBe('Europe/Vienna');
+    expect(logged('timezone_lookup_failed')).toEqual({ event: 'timezone_lookup_failed', name: 'ServiceError', status: 403 });
   });
 
   it('attributes_delete_failed', async () => {
