@@ -84,14 +84,12 @@ describe('outages', () => {
 });
 
 describe('caching', () => {
-  it('serves repeat questions from the cache, then revalidates with If-None-Match', async () => {
+  it('asks the API again on every repeat question, with If-None-Match, and answers from the 304', async () => {
     await t.invoke(envelope(intent('TodayIntent')));
-    await t.invoke(envelope(intent('SeasonIntent')));
-    expect(t.api.calls.filter((c) => c.path === '/today')).toHaveLength(1);
-    t.advance(61 * 60 * 1000);
     const res = await t.invoke(envelope(intent('SeasonIntent')));
     const calls = t.api.calls.filter((c) => c.path === '/today');
     expect(calls).toHaveLength(2);
+    expect(calls[0]!.headers['If-None-Match']).toBeUndefined();
     expect(calls[1]!.headers['If-None-Match']).toBe('"today"');
     expect(said(res)).toContain('Vollherbst');
   });

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { config } from '../config';
 import { log } from '../log';
 import { ResponseCache, type CacheEntry } from './cache';
@@ -68,13 +69,16 @@ export class JahresradApi {
         .map(([k, v]) => [k, String(v)]),
     ).toString();
     const url = `${this.o.baseUrl ?? config.apiBaseUrl}${path}${query ? `?${query}` : ''}`;
-    const key = `${this.o.userKey}|${path}?${query}`;
+    // Keyed by the grant as well as the Alexa user: an account linked later on the same Alexa
+    // user must never be served the earlier account's answers.
+    const key = `${this.o.userKey}|${tokenKey(this.o.token)}|${path}?${query}`;
     const now = this.o.now();
     const entry = this.o.cache.get(key);
     const usable = entry && now < entry.expiresAt ? entry : undefined;
 
-    if (usable && now - usable.checkedAt < config.revalidateAfterMs) return { data: usable.data as T, stale: false };
-
+    // Every hit is revalidated (If-None-Match → 304): the API checks the grant on each use, so a
+    // withdrawn Gefährte is refused at once. Without asking, the cache serves only as the
+    // fallback when the API cannot be reached.
     const headers: Record<string, string> = {
       Accept: 'application/json',
       Authorization: `Bearer ${this.o.token}`,
@@ -92,7 +96,6 @@ export class JahresradApi {
     }
 
     if (res.status === 304 && usable) {
-      usable.checkedAt = now;
       usable.expiresAt = expiry(res.headers, now, usable.expiresAt);
       return { data: usable.data as T, stale: false };
     }
@@ -112,7 +115,6 @@ export class JahresradApi {
       const fresh: CacheEntry = {
         etag: res.headers.etag,
         data: body.data,
-        checkedAt: now,
         expiresAt: expiry(res.headers, now, now + 5 * 60 * 1000),
       };
       this.o.cache.set(key, fresh);
@@ -133,6 +135,11 @@ export class JahresradApi {
     }
     throw error;
   }
+}
+
+/** A short hash of the access token; the token itself never becomes part of a key. */
+function tokenKey(token: string): string {
+  return createHash('sha256').update(token).digest('hex').slice(0, 16);
 }
 
 function expiry(headers: Record<string, string>, now: number, fallback: number): number {

@@ -59,8 +59,10 @@ Deliberate choices — keep them unless the reason goes away:
     card, end the session.
   - `rate_limited`, `unavailable`, `internal`, 5xx, timeout → „Das Jahresrad ist gerade nicht
     erreichbar …“; use the same day's cache if present.
-- Caching: honour `ETag` (`If-None-Match` → 304) and cache per user, date and location until
-  local midnight. Timeout about 3 s per request (Alexa allows about 8 s in total).
+- Caching: per user, access token, date and location until local midnight; every use revalidates
+  with `If-None-Match` (→ 304), so the API checks the grant each time, and a cached answer is
+  served unasked only when the API is unreachable. Timeout about 3 s per request (Alexa allows
+  about 8 s in total).
 
 ## Hard rules
 
