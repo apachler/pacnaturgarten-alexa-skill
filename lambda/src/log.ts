@@ -3,7 +3,7 @@
  * Alexa ids: callers log only listed fields, errors only through `errorFields()`, and `redact()`
  * is a backstop for anything token-shaped that slips through anyway.
  */
-const TOKEN_LIKE = /\b(ngb(?:at|rt|ac)_[A-Za-z0-9_]+|ngb_(?:live|test)_[A-Za-z0-9_]+|Atza\|[^\s"]+|Bearer\s+[^\s"]+)/g;
+const TOKEN_LIKE = /\b(ngb(?:at|rt|ac)_[A-Za-z0-9_.]+|ngb_(?:live|test)_[A-Za-z0-9_]+|Atza\|[^\s"]+|Bearer\s+[^\s"]+)/g;
 
 export const redact = (text: string): string => text.replace(TOKEN_LIKE, '[redacted]');
 

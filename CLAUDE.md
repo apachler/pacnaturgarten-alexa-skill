@@ -58,9 +58,9 @@ Deliberate choices — keep them unless the reason goes away:
   - `not_a_companion` (403) → „Dein Konto hat derzeit keinen Gefährten-Zugang …“ plus a simple
     card, end the session.
   - `rate_limited`, `unavailable`, `internal`, 5xx, timeout → „Das Jahresrad ist gerade nicht
-    erreichbar …“; use the same day's cache if present. That cache holds within one access
-    token: tokens share nothing across a refresh (about hourly), so until they carry their link
-    id a refreshed token with the API down hears the retry message.
+    erreichbar …“; use the same day's cache, per account link, if present. A token renewed by a
+    refresh keeps its link id (`ngbat_<grantId>.<id>_<secret>`), a relink gets a new one; tokens of
+    the older form without it fall back only within the same token.
 - Caching: per user, access token, date and location until local midnight; every use revalidates
   with `If-None-Match` (→ 304), so the API checks the grant each time, and a cached answer is
   served unasked only when the API is unreachable. Timeout about 3 s per request (Alexa allows

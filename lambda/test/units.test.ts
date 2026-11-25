@@ -103,6 +103,9 @@ describe('screens', () => {
 describe('log redaction', () => {
   it('masks tokens and keys', () => {
     expect(redact('Bearer ngbat_abc_def')).toBe('[redacted]');
+    // Both access token forms, bare: the new one names its grant before a `.`.
+    expect(redact(`token ngbat_GrantAAAAAAA.TokenAAAAAAA_${'s'.repeat(43)} end`)).toBe('token [redacted] end');
+    expect(redact(`token ngbat_TokenAAAAAAA_${'s'.repeat(43)} end`)).toBe('token [redacted] end');
     expect(redact('key ngb_live_abc_def_ghi')).toBe('key [redacted]');
     expect(redact('token Atza|IwEBIabc')).toBe('token [redacted]');
   });

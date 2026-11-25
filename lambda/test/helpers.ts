@@ -8,7 +8,8 @@ import { deps } from '../src/context';
 import { createSkill } from '../src/index';
 import { MemoryAdapter } from '../src/persistence';
 
-export const TOKEN = 'ngbat_testgrant_secretvalue123';
+/** An access token in the website's form `ngbat_<grantId>.<id>_<secret>` (docs/API.md → OAuth). */
+export const TOKEN = 'ngbat_TestGrant0001.TestToken001_' + 'S'.repeat(43);
 export const USER = 'amzn1.ask.account.TESTUSER';
 /** 14 October 2026, 07:00 in Vienna — the day the fixtures were generated for. */
 export const NOW = Date.parse('2026-10-14T05:00:00Z');
