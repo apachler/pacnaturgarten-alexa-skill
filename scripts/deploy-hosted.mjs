@@ -95,7 +95,13 @@ try {
   console.warn('Could not read the testing instructions from the console; the repo version is imported.');
 }
 
+// The work dir holds the merged manifest (possibly the reviewers' password). fail() ends the
+// process with process.exit, which skips `finally`, so removal is tied to the process's exit, and
+// Ctrl-C or a kill during the waits below goes through that exit too.
 const work = mkdtempSync(join(tmpdir(), 'jahresrad-'));
+const removeWork = () => rmSync(work, { recursive: true, force: true });
+process.on('exit', removeWork);
+for (const [signal, n] of [['SIGHUP', 1], ['SIGINT', 2], ['SIGTERM', 15]]) process.once(signal, () => process.exit(128 + n));
 try {
   const { zipFile, instructions } = buildSkillPackageZip({ skillPackageDir: join(dest, 'skill-package'), workDir: work, consoleInstructions });
   if (instructions === 'console') {
@@ -124,7 +130,7 @@ try {
   const imported = await poll('skill-package import', () => ask('get-import-status', '--import-id', importId), (s) => s.status);
   if (imported.status !== 'SUCCEEDED') fail(`import ${imported.status}:\n${JSON.stringify(imported, null, 2)}`);
 } finally {
-  rmSync(work, { recursive: true, force: true });
+  removeWork();
 }
 
 // ---------- 5. wait for the Lambda ----------
