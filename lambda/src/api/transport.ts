@@ -7,6 +7,14 @@ export interface HttpResponse {
   body: string;
 }
 
+/** The transport's own failures, told apart by `code` (logs carry codes, not messages). */
+export class TransportError extends Error {
+  override readonly name = 'TransportError';
+  constructor(readonly code: 'timeout' | 'too_large') {
+    super(code);
+  }
+}
+
 export type Transport = (url: string, headers: Record<string, string>, timeoutMs: number, maxBodyBytes?: number) => Promise<HttpResponse>;
 
 /**
@@ -22,7 +30,7 @@ export const httpsGet: Transport = (url, headers, timeoutMs, maxBodyBytes = Infi
       let size = 0;
       res.on('data', (chunk: Buffer) => {
         size += chunk.length;
-        if (size > maxBodyBytes) req.destroy(new Error('response too large'));
+        if (size > maxBodyBytes) req.destroy(new TransportError('too_large'));
         else chunks.push(chunk);
       });
       res.on('end', () => {
@@ -38,7 +46,7 @@ export const httpsGet: Transport = (url, headers, timeoutMs, maxBodyBytes = Infi
         reject(err);
       });
     });
-    const timer = setTimeout(() => req.destroy(new Error('timeout')), timeoutMs);
+    const timer = setTimeout(() => req.destroy(new TransportError('timeout')), timeoutMs);
     req.on('error', (err) => {
       clearTimeout(timer);
       reject(err);

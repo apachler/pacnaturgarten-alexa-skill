@@ -8,7 +8,7 @@ import { moonAnswer, moonGardenAnswer } from '../answers/moon';
 import { daylightAnswer, seasonAnswer } from '../answers/nature';
 import { dayAnswer, todayAnswer } from '../answers/today';
 import { apiFor, getPending, supportsApl, viewportKind } from '../context';
-import { log } from '../log';
+import { errorFields, log } from '../log';
 import { respond, type Answer } from '../respond';
 import { T } from '../speech/texts';
 
@@ -149,7 +149,7 @@ const sessionEnded: RequestHandler = {
   canHandle: (hi) => getRequestType(hi.requestEnvelope) === 'SessionEndedRequest',
   handle: (hi) => {
     const req = hi.requestEnvelope.request as { reason?: string; error?: { type?: string; message?: string } };
-    if (req.reason === 'ERROR') log('session_error', { type: req.error?.type ?? null, message: req.error?.message ?? null });
+    if (req.reason === 'ERROR') log('session_error', { type: req.error?.type ?? null });
     return hi.responseBuilder.getResponse();
   },
 };
@@ -162,7 +162,7 @@ const skillDisabled: RequestHandler = {
       await hi.attributesManager.deletePersistentAttributes?.();
       log('attributes_deleted');
     } catch (err) {
-      log('attributes_delete_failed', { reason: err instanceof Error ? err.message : 'unknown' });
+      log('attributes_delete_failed', errorFields(err));
     }
     return hi.responseBuilder.getResponse();
   },
@@ -192,7 +192,7 @@ export const errorHandler: ErrorHandler = {
           return respond(hi, { speech: T.failed, end: true });
       }
     }
-    log('handler_error', { message: error instanceof Error ? error.message : String(error), request: kind, intent });
+    log('handler_error', { ...errorFields(error), request: kind, intent });
     return respond(hi, { speech: T.failed, end: true });
   },
 };

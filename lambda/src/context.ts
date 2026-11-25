@@ -5,7 +5,7 @@ import { sharedCache, type ResponseCache } from './api/cache';
 import { ApiError } from './api/errors';
 import { httpsGet, type Transport } from './api/transport';
 import { config } from './config';
-import { log } from './log';
+import { errorFields, log } from './log';
 import type { UserAttributes } from './persistence';
 
 /** Seams for tests: the network, the clock, the time zone lookup, the cache. */
@@ -74,7 +74,7 @@ async function settingsTimeZone(hi: HandlerInput): Promise<string> {
       return tz;
     }
   } catch (err) {
-    log('timezone_lookup_failed', { reason: err instanceof Error ? err.message : 'unknown' });
+    log('timezone_lookup_failed', errorFields(err));
   } finally {
     clearTimeout(timer);
   }
@@ -130,7 +130,7 @@ export async function userAttributes(hi: HandlerInput): Promise<UserAttributes> 
   try {
     return (await hi.attributesManager.getPersistentAttributes()) as UserAttributes;
   } catch (err) {
-    log('attributes_read_failed', { reason: err instanceof Error ? err.message : 'unknown' });
+    log('attributes_read_failed', errorFields(err));
     return {};
   }
 }
@@ -141,6 +141,6 @@ export async function saveUserAttributes(hi: HandlerInput, changes: Partial<User
     hi.attributesManager.setPersistentAttributes({ ...current, ...changes });
     await hi.attributesManager.savePersistentAttributes();
   } catch (err) {
-    log('attributes_write_failed', { reason: err instanceof Error ? err.message : 'unknown' });
+    log('attributes_write_failed', errorFields(err));
   }
 }

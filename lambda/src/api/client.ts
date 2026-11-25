@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { config } from '../config';
-import { log } from '../log';
+import { errorFields, log } from '../log';
 import { ResponseCache, type CacheEntry } from './cache';
 import { ApiError, errorFromResponse } from './errors';
 import type { Transport } from './transport';
@@ -91,7 +91,7 @@ export class JahresradApi {
     try {
       res = await this.o.transport(url, headers, this.o.timeoutMs ?? config.apiTimeoutMs, config.apiMaxBodyBytes);
     } catch (err) {
-      log('api_unreachable', { path, reason: err instanceof Error ? err.message : 'unknown', ms: this.o.now() - started });
+      log('api_unreachable', { path, ...errorFields(err), ms: this.o.now() - started });
       return this.fallback<T>(usable, path, new ApiError('unavailable'));
     }
 
