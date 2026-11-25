@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Task, Week } from '../src/api/types';
 import { T } from '../src/speech/texts';
 import { directive, envelope, fixture, intent, launch, said, setup, USER, userEvent } from './helpers';
@@ -6,6 +6,9 @@ import { directive, envelope, fixture, intent, launch, said, setup, USER, userEv
 let t: ReturnType<typeof setup>;
 beforeEach(() => {
   t = setup();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('daily briefing', () => {
@@ -243,6 +246,17 @@ describe('built-in intents', () => {
 });
 
 describe('touch and events', () => {
+  it.each(['__proto__', 'constructor', 'toString', 'hasOwnProperty'])(
+    'a tap with target %s is an unknown target: no answer, nothing thrown',
+    async (target) => {
+      const logged = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const res = await t.invoke(envelope(userEvent('nav', target), { apl: true, newSession: false }));
+      expect(said(res)).toBe('');
+      expect(res.response.shouldEndSession).toBe(true);
+      expect(logged.mock.calls.map(String).join('\n')).not.toContain('handler_error');
+    },
+  );
+
   it('a tap on the moon card answers like the intent and does not reopen the microphone', async () => {
     const res = await t.invoke(envelope(userEvent('nav', 'moon'), { apl: true, newSession: false }));
     expect(said(res)).toContain('Zunehmende Sichel');

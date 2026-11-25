@@ -115,7 +115,12 @@ const no: RequestHandler = {
 
 // ---------- touch (APL UserEvent) ----------
 
-const TOUCH: Record<string, (hi: HandlerInput, param?: string, extra?: string) => Promise<Answer> | Answer> = {
+type TouchAnswer = (hi: HandlerInput, param?: string, extra?: string) => Promise<Answer> | Answer;
+
+// A Map, not a plain object: a target such as `constructor` or `__proto__` must be unknown, not
+// a prototype member. (Object.hasOwn would do too, but needs Node 16.9 and the hosted runtime's
+// version is not guaranteed.)
+const TOUCH = new Map<string, TouchAnswer>(Object.entries({
   home: homeAnswer,
   today: (hi) => todayAnswer(hi, { launch: false }),
   season: seasonAnswer,
@@ -127,7 +132,7 @@ const TOUCH: Record<string, (hi: HandlerInput, param?: string, extra?: string) =
   gardenToday: gardenTodayAnswer,
   gardenWeek: (hi) => gardenWeekAnswer(hi),
   task: (hi, id, view) => taskAnswer(hi, id ?? '', view === 'today' ? 'today' : 'week'),
-};
+} satisfies Record<string, TouchAnswer>));
 
 const touch: RequestHandler = {
   canHandle: (hi) => getRequestType(hi.requestEnvelope) === 'Alexa.Presentation.APL.UserEvent',
@@ -135,7 +140,7 @@ const touch: RequestHandler = {
     const args = ((hi.requestEnvelope.request as { arguments?: unknown[] }).arguments ?? []).map(String);
     let [, target, param, extra] = args;
     if (target === 'say') [target, param] = [param, undefined];
-    const produce = target ? TOUCH[target] : undefined;
+    const produce = target ? TOUCH.get(target) : undefined;
     if (!produce) return respond(hi, { speech: '', end: true });
     const answer = await produce(hi, param, extra);
     // A tap answers and stays quiet: no „Möchtest du noch etwas wissen?“ after every touch.
