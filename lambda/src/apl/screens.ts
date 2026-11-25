@@ -15,6 +15,7 @@ import {
   dim,
   document,
   moonGraphic,
+  noBinding,
   QUARTER_LOOK,
   row,
   screenRoot,
@@ -142,7 +143,7 @@ export function mainScreen(day: Day, kind: ViewportKind, currentYear?: number): 
   const gap = dim(s, s.gap);
   const wheelUrl = pickWheel(day.image, kind);
   const wheel = wheelUrl
-    ? { type: 'Image', source: wheelUrl, width: dim(s, s.wheel), height: dim(s, s.wheel), scale: 'best-fit', accessibilityLabel: `Das Jahresrad am ${longDate(day.date)}` }
+    ? { type: 'Image', source: noBinding(wheelUrl), width: dim(s, s.wheel), height: dim(s, s.wheel), scale: 'best-fit', accessibilityLabel: `Das Jahresrad am ${longDate(day.date)}` }
     : null;
   const date = longDate(day.date, currentYear);
   const subtitle = subtitleOf(day);

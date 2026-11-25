@@ -79,6 +79,13 @@ describe('screens', () => {
     expect(pickWheel(null, 'landscape')).toBeUndefined();
   });
 
+  it('the wheel URL reaches APL with no data-binding expression left in it', () => {
+    const evil = { ...day.image!, variants: [{ ...day.image!.variants![0]!, url: 'https://naturgarten.bio/rad-1080x1080.png?${environment.agentName}' }] };
+    const doc = JSON.stringify(mainScreen({ ...day, image: evil }, 'landscape').document);
+    expect(doc).toContain('"type":"Image"');
+    expect(doc).not.toContain('${');
+  });
+
   it('main screen without an image (dates far away) still has the cards', () => {
     const doc = JSON.stringify(mainScreen({ ...day, image: null }, 'landscape').document);
     expect(doc).not.toContain('"type":"Image"');
