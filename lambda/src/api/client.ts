@@ -161,7 +161,7 @@ function tokenKey(token: string): string {
  * docs/API.md → OAuth. Tokens of the older form `ngbat_<id>_<secret>` name none and get no fallback
  * beyond their own token. The grant id is an identifier, not a secret.
  */
-function grantId(token: string): string | undefined {
+export function grantId(token: string): string | undefined {
   return /^ngbat_([0-9A-Za-z]{12})\.[0-9A-Za-z]{12}_[0-9A-Za-z]{43}$/.exec(token)?.[1];
 }
 

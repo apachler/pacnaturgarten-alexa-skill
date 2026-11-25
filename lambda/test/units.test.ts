@@ -3,10 +3,11 @@ import { mainScreen, pickWheel } from '../src/apl/screens';
 import { moonLitPath } from '../src/apl/ui';
 import { resolveDate } from '../src/answers/today';
 import { festivalKey } from '../src/answers/festival';
+import { grantId } from '../src/api/client';
 import { redact } from '../src/log';
 import type { Day } from '../src/api/types';
 import { escapeSsml, inDays, joinList, longDate, spokenDuration, spokenTime } from '../src/speech/format';
-import { fixture } from './helpers';
+import { fixture, TOKEN } from './helpers';
 
 describe('spoken German', () => {
   it('dates, times, durations, lists', () => {
@@ -108,5 +109,31 @@ describe('log redaction', () => {
     expect(redact(`token ngbat_TokenAAAAAAA_${'s'.repeat(43)} end`)).toBe('token [redacted] end');
     expect(redact('key ngb_live_abc_def_ghi')).toBe('key [redacted]');
     expect(redact('token Atza|IwEBIabc')).toBe('token [redacted]');
+  });
+});
+
+describe('grant id of an access token', () => {
+  // The website's form, exactly (docs/API.md → OAuth): 12 base62, `.`, 12 base62, `_`, 43 base62.
+  const at = (grant: string, id = 'TokenAAAAAAA', secret = 's'.repeat(43)) => `ngbat_${grant}.${id}_${secret}`;
+
+  it('reads the grant of the new form, including the shared test token', () => {
+    expect(grantId(at('GrantAAAAAA1'))).toBe('GrantAAAAAA1');
+    expect(grantId(TOKEN)).toBe('TestGrant001');
+  });
+
+  it.each([
+    ['the old form', `ngbat_TokenAAAAAAA_${'s'.repeat(43)}`],
+    ['an 11-character grant', at('GrantAAAAA1')],
+    ['a 13-character grant', at('GrantAAAAAAA1')],
+    ['an 11-character id', at('GrantAAAAAA1', 'TokenAAAAAA')],
+    ['a 42-character secret', at('GrantAAAAAA1', 'TokenAAAAAAA', 's'.repeat(42))],
+    ['a 44-character secret', at('GrantAAAAAA1', 'TokenAAAAAAA', 's'.repeat(44))],
+    ['a trailing newline', `${at('GrantAAAAAA1')}\n`],
+    ['a grant that is not base62', at('Grant-AAAAA1')],
+    ['an id that is not base62', at('GrantAAAAAA1', 'Token-AAAAAA')],
+    ['a secret that is not base62', at('GrantAAAAAA1', 'TokenAAAAAAA', `${'s'.repeat(42)}+`)],
+    ['a refresh token', `ngbrt_GrantAAAAAA1.TokenAAAAAAA_${'s'.repeat(43)}`],
+  ])('finds no grant in %s', (_case, token) => {
+    expect(grantId(token)).toBeUndefined();
   });
 });
