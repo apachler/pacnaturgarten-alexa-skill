@@ -74,7 +74,7 @@ export async function moonGardenAnswer(hi: HandlerInput): Promise<Answer> {
     if (days >= 1 && days <= 7) turnSaid = `Ab ${from} ${turn.turn === 'lowest' ? 'steigt' : 'sinkt'} der Mond.`;
   }
   return {
-    speech: speak(stale ? T.stale : '', sentence(g.speech ?? g.rhythm?.text), turnSaid, g.tips.length ? clean(g.note) || T.moonNote : ''),
+    speech: speak(stale ? T.stale : '', sentence(g.speech ?? g.rhythm?.text), turnSaid, g.tips.length ? clean(g.note) : ''),
     screen,
   };
 }

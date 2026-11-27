@@ -137,11 +137,22 @@ describe('moon', () => {
     expect(said(res).endsWith('Vorratsernte.' + (turnSaid && ` ${turnSaid}`))).toBe(true);
   });
 
-  it('gardening with the moon: tips come with the note that it is old wisdom', async () => {
+  it('gardening with the moon: tips end with the note the API sends', async () => {
     t.api.data.set('today', fixture('day-2026-05-20'));
     const res = await t.invoke(envelope(intent('MoonGardenIntent')));
-    expect(said(res)).toContain('nach alter Gartenregel gut zum Auspflanzen von Jungpflanzen.');
-    expect(said(res)).toContain('Alte Gartenweisheit, keine Wissenschaft');
+    expect(said(res)).toBe(
+      'Der Mond nimmt zu und sinkt: nach alter Gartenregel gut zum Auspflanzen von Jungpflanzen. Die Gartenregeln nach dem Mond sind alte Überlieferung. Einen beständigen Einfluss des Mondes auf das Pflanzenwachstum hat die Forschung nicht gefunden, berichtet die Universität Illinois.',
+    );
+  });
+
+  it('gardening with the moon: without a note from the API the tips stand alone', async () => {
+    const day = fixture<{ garden: { moon: { note?: string } } }>('day-2026-05-20');
+    const { note, ...moon } = day.garden.moon;
+    t.api.data.set('today', { ...day, garden: { ...day.garden, moon } });
+    const res = await t.invoke(envelope(intent('MoonGardenIntent')));
+    // The note is the website's wording alone: the skill adds no sentence of its own in its place.
+    expect(said(res)).toMatch(/nach alter Gartenregel gut zum Auspflanzen von Jungpflanzen\.$/);
+    expect(note).toBeTruthy();
   });
 });
 
