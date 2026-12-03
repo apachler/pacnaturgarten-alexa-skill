@@ -1,7 +1,7 @@
 {
   "name": "pacnaturgarten-alexa-skill",
   "private": true,
-  "license": "GPL-3.0-only",
+  "license": "AGPL-3.0-or-later",
   "description": "Alexa-Skill „Jahresrad“ für naturgarten.bio",
   "engines": {
     "node": ">=22"

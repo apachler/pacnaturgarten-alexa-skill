@@ -182,5 +182,5 @@ The full step-by-step list with checkboxes: [docs/NEXT-STEPS.md](docs/NEXT-STEPS
 
 ## License
 
-[GPL-3.0](LICENSE). The names „naturgarten.bio“ and „PAC Natur&Garten“, their logos, the skill
-icons and the Jahresrad images served by the API are not covered by this license.
+[AGPL-3.0-or-later](LICENSE). The names „naturgarten.bio“ and „PAC Natur&Garten“, their logos,
+the skill icons and the Jahresrad images served by the API are not covered by this license.
